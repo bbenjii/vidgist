@@ -2,6 +2,14 @@
 
 import { ClipboardEvent, FormEvent, KeyboardEvent, useRef, useState } from "react";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+
 type TranscriptState = "processing" | "success" | "error";
 
 type TranscriptResponse = {
@@ -48,6 +56,13 @@ export default function Home() {
 
   function removeUrl(url: string) {
     setQueuedUrls((currentUrls) => currentUrls.filter((currentUrl) => currentUrl !== url));
+  }
+
+  function handleClearUrls() {
+    setInputValue("");
+    setQueuedUrls([]);
+    setGlobalError("");
+    inputRef.current?.focus();
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -155,6 +170,7 @@ export default function Home() {
     setEntries((currentEntries) => currentEntries.filter((entry) => entry.id !== id));
   }
 
+  const hasPendingUrls = queuedUrls.length > 0 || inputValue.length > 0;
   const canSubmit = queuedUrls.length > 0 || inputValue.trim().length > 0;
 
   return (
@@ -182,27 +198,30 @@ export default function Home() {
             onClick={() => inputRef.current?.focus()}
           >
             {queuedUrls.map((url) => (
-              <span
+              <Badge
                 key={url}
+                variant="outline"
                 className="flex shrink-0 items-center gap-1.5 rounded-md border border-accent/25 bg-[rgba(111,145,168,0.12)] px-2.5 py-1 font-mono text-xs text-accent"
               >
                 {shortUrl(url)}
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-xs"
                   onClick={(event) => {
                     event.stopPropagation();
                     removeUrl(url);
                   }}
-                  className="cursor-pointer leading-none text-accent opacity-50 transition-opacity hover:opacity-100"
+                  className="-mr-1 size-4 cursor-pointer rounded-sm p-0 leading-none text-accent opacity-50 transition-opacity hover:bg-transparent hover:text-accent hover:opacity-100"
                   aria-label={`Remove ${url}`}
                 >
                   ×
-                </button>
-              </span>
+                </Button>
+              </Badge>
             ))}
 
             <div className="flex min-w-48 flex-1 items-center gap-2">
-              <input
+              <Input
                 ref={inputRef}
                 type="url"
                 value={inputValue}
@@ -221,15 +240,29 @@ export default function Home() {
                     : "Add another URL…"
                 }
                 aria-label="Video URL"
-                className="flex-1 bg-transparent font-sans text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                aria-invalid={Boolean(globalError)}
+                className="h-auto flex-1 rounded-none border-0 bg-transparent px-0 py-0 font-sans text-sm text-foreground shadow-none outline-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent md:text-sm"
               />
-              <button
+              {hasPendingUrls && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={handleClearUrls}
+                  className="shrink-0 cursor-pointer border-border bg-transparent px-3 font-sans text-sm text-muted-foreground hover:border-muted-foreground hover:bg-transparent hover:text-foreground"
+                >
+                  Clear
+                </Button>
+              )}
+              <Button
                 type="submit"
+                size="lg"
                 disabled={!canSubmit || isProcessing}
-                className="shrink-0 cursor-pointer rounded-lg bg-accent px-5 py-2 font-sans text-sm font-medium text-background transition-all duration-150 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:brightness-100"
+                className="shrink-0 cursor-pointer bg-accent px-5 font-sans text-sm font-medium text-background hover:bg-accent hover:brightness-110 disabled:opacity-30 disabled:hover:brightness-100"
               >
                 Transcribe
-              </button>
+              </Button>
             </div>
           </div>
         </form>
@@ -240,9 +273,11 @@ export default function Home() {
           </p>
         )}
         {globalError && (
-          <p role="alert" className="mt-2 font-sans text-sm text-error-foreground">
-            {globalError}
-          </p>
+          <Alert className="mt-2 border-0 bg-transparent p-0 text-error-foreground">
+            <AlertDescription className="font-sans text-sm text-error-foreground">
+              {globalError}
+            </AlertDescription>
+          </Alert>
         )}
       </div>
 
@@ -276,8 +311,8 @@ function TranscriptCard({
   onDismiss: (id: string) => void;
 }) {
   return (
-    <article className="animate-fade-in">
-      <div className="mb-5 flex items-center justify-between gap-4 border-b border-border pb-4">
+    <Card role="article" className="animate-fade-in gap-0 overflow-visible rounded-none bg-transparent py-0 ring-0">
+      <CardHeader className="flex flex-row items-center justify-between gap-4 px-0 pb-4">
         <div className="flex min-w-0 items-center gap-3">
           <h2 className="shrink-0 font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
             Transcript
@@ -292,67 +327,55 @@ function TranscriptCard({
 
         <div className="flex shrink-0 items-center gap-2">
           {entry.state === "success" && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={() => onCopy(entry.id, entry.text)}
-              className={`cursor-pointer rounded-md border px-3 py-1.5 font-sans text-xs transition-all duration-150 ${
+              className={`cursor-pointer px-3 font-sans text-xs ${
                 entry.copied
                   ? "border-accent bg-accent text-background"
-                  : "border-accent-dim bg-transparent text-accent"
+                  : "border-accent-dim bg-transparent text-accent hover:bg-transparent hover:text-accent"
               }`}
             >
               {entry.copied ? "Copied!" : "Copy"}
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => onDismiss(entry.id)}
-            className="cursor-pointer rounded-md border border-border bg-transparent px-3 py-1.5 font-sans text-xs text-muted-foreground transition-colors duration-150 hover:border-muted-foreground hover:text-foreground"
+            className="cursor-pointer border-border bg-transparent px-3 font-sans text-xs text-muted-foreground hover:border-muted-foreground hover:bg-transparent hover:text-foreground"
           >
             Dismiss
-          </button>
+          </Button>
         </div>
-      </div>
+      </CardHeader>
+      <Separator />
 
-      {entry.state === "processing" && (
-        <div role="status" className="flex items-center gap-3 py-4">
-          <Spinner />
-          <span className="font-mono text-sm text-muted-foreground">Transcribing video…</span>
-        </div>
-      )}
+      <CardContent className="px-0 pt-5">
+        {entry.state === "processing" && (
+          <div role="status" className="flex items-center gap-3 py-4">
+            <Spinner role="presentation" aria-hidden="true" className="text-accent" />
+            <span className="font-mono text-sm text-muted-foreground">Transcribing video…</span>
+          </div>
+        )}
 
-      {entry.state === "error" && (
-        <p role="alert" className="py-2 font-sans text-sm text-error-foreground">
-          Unable to transcribe this video. Check the URL and try again.
-        </p>
-      )}
+        {entry.state === "error" && (
+          <Alert className="border-0 bg-transparent px-0 py-2 text-error-foreground">
+            <AlertDescription className="font-sans text-sm text-error-foreground">
+              Unable to transcribe this video. Check the URL and try again.
+            </AlertDescription>
+          </Alert>
+        )}
 
-      {entry.state === "success" && (
-        <div className="whitespace-pre-wrap font-mono text-sm font-light leading-[1.9] text-foreground opacity-90">
-          {entry.text}
-        </div>
-      )}
-    </article>
-  );
-}
-
-function Spinner() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 20 20"
-      fill="none"
-      className="shrink-0 animate-spin text-accent"
-      aria-hidden="true"
-    >
-      <circle cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="1.5" strokeOpacity="0.15" />
-      <path
-        d="M10 2a8 8 0 0 1 8 8"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
+        {entry.state === "success" && (
+          <div className="whitespace-pre-wrap font-mono text-sm font-light leading-[1.9] text-foreground opacity-90">
+            {entry.text}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: #0c0c0c;
@@ -13,6 +17,39 @@
   --font-serif: var(--font-dm-serif);
   --font-sans: var(--font-dm-sans);
   --font-mono: var(--font-dm-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 * {
@@ -82,5 +119,58 @@ input {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* A static loading indicator does not communicate that work is still active. */
+.spinner-animation {
+  animation: spin 1s linear infinite !important;
+}
+
+:root,
+.dark {
+  --background: #0c0c0c;
+  --foreground: #e8e4dc;
+  --card: #0c0c0c;
+  --card-foreground: #e8e4dc;
+  --popover: #1a1a1a;
+  --popover-foreground: #e8e4dc;
+  --primary: #6f91a8;
+  --primary-foreground: #0c0c0c;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #e8e4dc;
+  --muted: #1a1a1a;
+  --muted-foreground: #6b6560;
+  --accent: #6f91a8;
+  --accent-foreground: #0c0c0c;
+  --destructive: #7a3a2a;
+  --border: #252220;
+  --input: #252220;
+  --ring: #6f91a8;
+  --chart-1: #6f91a8;
+  --chart-2: #4a6878;
+  --chart-3: #c47a5a;
+  --chart-4: #6b6560;
+  --chart-5: #e8e4dc;
+  --radius: 0.625rem;
+  --sidebar: #0c0c0c;
+  --sidebar-foreground: #e8e4dc;
+  --sidebar-primary: #6f91a8;
+  --sidebar-primary-foreground: #0c0c0c;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #e8e4dc;
+  --sidebar-border: #252220;
+  --sidebar-ring: #6f91a8;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
   }
 }
