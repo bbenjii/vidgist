@@ -1,0 +1,6 @@
+dotenv
+fastapi
+openai
+pydantic
+yt_dlp
+uvicorn
