@@ -1,6 +1,6 @@
 # VidGist frontend
 
-Next.js frontend for submitting video URLs to the VidGist FastAPI backend and displaying the returned transcript.
+Next.js frontend for submitting one or more video URLs to the VidGist FastAPI backend and displaying each returned transcript.
 
 ## Local development
 
@@ -13,4 +13,4 @@ Next.js frontend for submitting video URLs to the VidGist FastAPI backend and di
    npm run dev
    ```
 
-The browser sends requests to the same-origin `/api/transcript` route. Next.js forwards those requests to `${FASTAPI_URL}/transcript`; `FASTAPI_URL` defaults to `http://127.0.0.1:8000`.
+The browser processes pasted URLs sequentially through the same-origin `/api/transcript` route. Next.js forwards each request to `${FASTAPI_URL}/transcript`; `FASTAPI_URL` defaults to `http://127.0.0.1:8000`.

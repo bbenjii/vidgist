@@ -74,21 +74,6 @@ input {
   animation: fade-in 0.4s ease both;
 }
 
-@media (max-width: 560px) {
-  main {
-    padding-top: 4rem;
-  }
-
-  form {
-    flex-direction: column;
-  }
-
-  form button[type="submit"] {
-    border-top: 1px solid rgb(0 0 0 / 20%);
-    border-left: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
